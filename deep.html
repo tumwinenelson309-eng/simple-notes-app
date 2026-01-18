@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Notes App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .app-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #0b7dda;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .notes-list-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 2px rgba(106, 17, 203, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+        }
+
+        .notes-list {
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 8px;
+        }
+
+        .note-item {
+            padding: 18px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .note-item:hover {
+            background-color: #f9f9f9;
+            border-left-color: #6a11cb;
+        }
+
+        .note-item.selected {
+            background-color: #f0f4ff;
+            border-left-color: #2575fc;
+        }
+
+        .note-item:last-child {
+            border-bottom: none;
+        }
+
+        .note-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .note-preview {
+            color: #666;
+            font-size: 0.9rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .note-date {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .notes-form-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 2px rgba(106, 17, 203, 0.2);
+        }
+
+        .form-textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+
+        .notes-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .note-item:hover .note-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .edit-btn {
+            color: #2196F3;
+        }
+
+        .delete-btn {
+            color: #f44336;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1><i class="fas fa-sticky-note"></i> Simple Notes App</h1>
+                    <p class="app-description">Create, edit, view, search, and delete notes - all saved locally on your device</p>
+                </div>
+                <div class="app-actions">
+                    <button class="btn btn-primary" id="newNoteBtn">
+                        <i class="fas fa-plus"></i> New Note
+                    </button>
+                    <button class="btn btn-secondary" id="viewAllBtn">
+                        <i class="fas fa-list"></i> View All Notes
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="notes-list-container">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search notes...">
+                </div>
+                
+                <div class="notes-stats">
+                    <span id="notesCount">0 notes</span>
+                    <span id="storageInfo">Storage: Local</span>
+                </div>
+                
+                <div class="notes-list" id="notesList">
+                    <!-- Notes will be dynamically added here -->
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-clipboard"></i>
+                        <h3>No notes yet</h3>
+                        <p>Create your first note to get started!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="notes-form-container">
+                <div class="form-header">
+                    <h2 class="form-title" id="formTitle">Create New Note</h2>
+                    <span id="noteStatus">Not saved</span>
+                </div>
+                
+                <form id="noteForm">
+                    <div class="form-group">
+                        <label for="noteTitle" class="form-label">Title</label>
+                        <input type="text" id="noteTitle" class="form-input" placeholder="Enter note title" maxlength="100" required>
+                        <div class="char-count"><span id="titleCharCount">0</span>/100</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="noteContent" class="form-label">Content</label>
+                        <textarea id="noteContent" class="form-textarea" placeholder="Enter your note content here..." rows="10" required></textarea>
+                        <div class="char-count"><span id="contentCharCount">0</span>/80000</div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">
+                            <i class="fas fa-save"></i> Save Note
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simple Notes App &copy; 2026 | All notes are saved locally in your browser</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data Model for Notes
+        class Note {
+            constructor(id, title, content, createdAt, updatedAt) {
+                this.id = id;
+                this.title = title;
+                this.content = content;
+                this.createdAt = createdAt;
+                this.updatedAt = updatedAt;
+            }
+        }
+
+        // Notes App Class
+        class NotesApp {
+            constructor() {
+                this.notes = [];
+                this.currentNote = null;
+                this.isEditing = false;
+                
+                // Initialize the app
+                this.init();
+            }
+            
+            init() {
+                // Load notes from localStorage
+                this.loadNotes();
+                
+                // Set up event listeners
+                this.setupEventListeners();
+                
+                // Display notes
+                this.renderNotesList();
+                
+                // Update stats
+                this.updateStats();
+            }
+            
+            loadNotes() {
+                const notesData = localStorage.getItem('simpleNotes');
+                if (notesData) {
+                    const parsedNotes = JSON.parse(notesData);
+                    this.notes = parsedNotes.map(note => new Note(
+                        note.id,
+                        note.title,
+                        note.content,
+                        note.createdAt,
+                        note.updatedAt
+                    ));
+                }
+            }
+            
+            saveNotes() {
+                localStorage.setItem('simpleNotes', JSON.stringify(this.notes));
+                this.updateStats();
+            }
+            
+            setupEventListeners() {
+                // Save note form
+                document.getElementById('noteForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveNote();
+                });
+                
+                // New note button
+                document.getElementById('newNoteBtn').addEventListener('click', () => {
+                    this.createNewNote();
+                });
+                
+                // View all notes button
+                document.getElementById('viewAllBtn').addEventListener('click', () => {
+                    this.renderNotesList();
+                    this.clearForm();
+                });
+                
+                // Cancel button
+                document.getElementById('cancelBtn').addEventListener('click', () => {
+                    this.clearForm();
+                });
+                
+                // Search input
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.searchNotes(e.target.value);
+                });
+                
+                // Character count for title
+                document.getElementById('noteTitle').addEventListener('input', (e) => {
+                    document.getElementById('titleCharCount').textContent = e.target.value.length;
+                });
+                
+                // Character count for content
+                document.getElementById('noteContent').addEventListener('input', (e) => {
+                    document.getElementById('contentCharCount').textContent = e.target.value.length;
+                });
+            }
+            
+            createNewNote() {
+                this.isEditing = false;
+                this.currentNote = null;
+                
+                document.getElementById('formTitle').textContent = 'Create New Note';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                document.getElementById('noteStatus').textContent = 'Not saved';
+                document.getElementById('titleCharCount').textContent = '0';
+                document.getElementById('contentCharCount').textContent = '0';
+                
+                // Clear any selected note in the list
+                document.querySelectorAll('.note-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+            }
+            
+            saveNote() {
+                const title = document.getElementById('noteTitle').value.trim();
+                const content = document.getElementById('noteContent').value.trim();
+                
+                if (!title || !content) {
+                    alert('Please enter both title and content for the note.');
+                    return;
+                }
+                
+                const now = new Date().toISOString();
+                
+                if (this.isEditing && this.currentNote) {
+                    // Update existing note
+                    this.currentNote.title = title;
+                    this.currentNote.content = content;
+                    this.currentNote.updatedAt = now;
+                    document.getElementById('noteStatus').textContent = 'Updated just now';
+                } else {
+                    // Create new note
+                    const newNote = new Note(
+                        Date.now().toString(), // Simple ID generation
+                        title,
+                        content,
+                        now,
+                        now
+                    );
+                    
+                    this.notes.unshift(newNote); // Add to beginning of array
+                    this.currentNote = newNote;
+                    document.getElementById('noteStatus').textContent = 'Saved just now';
+                }
+                
+                // Save to localStorage and update UI
+                this.saveNotes();
+                this.renderNotesList();
+                this.highlightCurrentNote();
+            }
+            
+            editNote(noteId) {
+                const note = this.notes.find(n => n.id === noteId);
+                if (!note) return;
+                
+                this.currentNote = note;
+                this.isEditing = true;
+                
+                document.getElementById('formTitle').textContent = 'Edit Note';
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                document.getElementById('noteStatus').textContent = `Last edited: ${this.formatDate(note.updatedAt)}`;
+                document.getElementById('titleCharCount').textContent = note.title.length;
+                document.getElementById('contentCharCount').textContent = note.content.length;
+                
+                // Highlight the note in the list
+                this.highlightCurrentNote();
+            }
+            
+            viewNote(noteId) {
+                const note = this.notes.find(n => n.id === noteId);
+                if (!note) return;
+                
+                this.currentNote = note;
+                this.isEditing = false;
+                
+                document.getElementById('formTitle').textContent = 'View Note';
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                document.getElementById('noteStatus').textContent = `Created: ${this.formatDate(note.createdAt)}`;
+                document.getElementById('titleCharCount').textContent = note.title.length;
+                document.getElementById('contentCharCount').textContent = note.content.length;
+                
+                // Make form fields read-only
+                document.getElementById('noteTitle').readOnly = true;
+                document.getElementById('noteContent').readOnly = true;
+                document.getElementById('saveBtn').style.display = 'none';
+                document.getElementById('cancelBtn').textContent = 'Edit Note';
+                
+                // Highlight the note in the list
+                this.highlightCurrentNote();
+            }
+            
+            deleteNote(noteId) {
+                if (!confirm('Are you sure you want to delete this note?')) {
+                    return;
+                }
+                
+                const noteIndex = this.notes.findIndex(n => n.id === noteId);
+                if (noteIndex === -1) return;
+                
+                this.notes.splice(noteIndex, 1);
+                
+                // If we're deleting the currently viewed note, clear the form
+                if (this.currentNote && this.currentNote.id === noteId) {
+                    this.clearForm();
+                }
+                
+                // Save and update UI
+                this.saveNotes();
+                this.renderNotesList();
+            }
+            
+            clearForm() {
+                this.isEditing = false;
+                this.currentNote = null;
+                
+                document.getElementById('formTitle').textContent = 'Create New Note';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                document.getElementById('noteStatus').textContent = 'Not saved';
+                document.getElementById('titleCharCount').textContent = '0';
+                document.getElementById('contentCharCount').textContent = '0';
+                
+                // Make form fields editable again
+                document.getElementById('noteTitle').readOnly = false;
+                document.getElementById('noteContent').readOnly = false;
+                document.getElementById('saveBtn').style.display = 'block';
+                document.getElementById('cancelBtn').textContent = 'Cancel';
+                
+                // Clear any selected note in the list
+                document.querySelectorAll('.note-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+            }
+            
+            searchNotes(query) {
+                const filteredNotes = query 
+                    ? this.notes.filter(note => 
+                        note.title.toLowerCase().includes(query.toLowerCase()) || 
+                        note.content.toLowerCase().includes(query.toLowerCase())
+                      )
+                    : this.notes;
+                
+                this.renderNotesList(filteredNotes);
+            }
+            
+            renderNotesList(notesToRender = null) {
+                const notes = notesToRender || this.notes;
+                const notesList = document.getElementById('notesList');
+                const emptyState = document.getElementById('emptyState');
+                
+                if (notes.length === 0) {
+                    notesList.innerHTML = '';
+                    const message = notesToRender ? 
+                        '<div class="empty-state"><i class="fas fa-search"></i><h3>No notes found</h3><p>Try a different search term</p></div>' :
+                        '<div class="empty-state" id="emptyState"><i class="fas fa-clipboard"></i><h3>No notes yet</h3><p>Create your first note to get started!</p></div>';
+                    
+                    notesList.innerHTML = message;
+                    return;
+                }
+                
+                // Hide empty state
+                emptyState.style.display = 'none';
+                
+                // Create notes list HTML
+                let notesHTML = '';
+                notes.forEach(note => {
+                    const isSelected = this.currentNote && this.currentNote.id === note.id ? 'selected' : '';
+                    const preview = note.content.length > 100 ? note.content.substring(0, 100) + '...' : note.content;
+                    
+                    notesHTML += `
+                        <div class="note-item ${isSelected}" data-id="${note.id}">
+                            <div class="note-title">${this.escapeHtml(note.title)}</div>
+                            <div class="note-preview">${this.escapeHtml(preview)}</div>
+                            <div class="note-date">Last edited: ${this.formatDate(note.updatedAt)}</div>
+                            <div class="note-actions">
+                                <button class="action-btn edit-btn" onclick="notesApp.editNote('${note.id}')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="action-btn delete-btn" onclick="notesApp.deleteNote('${note.id}')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                notesList.innerHTML = notesHTML;
+                
+                // Add click event to note items
+                document.querySelectorAll('.note-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        // Don't trigger if clicking on action buttons
+                        if (!e.target.closest('.note-actions')) {
+                            const noteId = item.getAttribute('data-id');
+                            this.viewNote(noteId);
+                        }
+                    });
+                });
+            }
+            
+            highlightCurrentNote() {
+                // Remove selection from all notes
+                document.querySelectorAll('.note-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                
+                // Add selection to current note
+                if (this.currentNote) {
+                    const currentNoteElement = document.querySelector(`.note-item[data-id="${this.currentNote.id}"]`);
+                    if (currentNoteElement) {
+                        currentNoteElement.classList.add('selected');
+                    }
+                }
+            }
+            
+            updateStats() {
+                document.getElementById('notesCount').textContent = `${this.notes.length} note${this.notes.length !== 1 ? 's' : ''}`;
+                
+                // Calculate approximate storage used
+                const dataStr = JSON.stringify(this.notes);
+                const sizeInKB = (new Blob([dataStr]).size / 1024).toFixed(2);
+                document.getElementById('storageInfo').textContent = `Storage: ${sizeInKB} KB used`;
+            }
+            
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffInMs = now - date;
+                const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+                
+                if (diffInDays === 0) {
+                    return 'Today';
+                } else if (diffInDays === 1) {
+                    return 'Yesterday';
+                } else if (diffInDays < 7) {
+                    return `${diffInDays} days ago`;
+                } else {
+                    return date.toLocaleDateString();
+                }
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize the app when the page loads
+        let notesApp;
+        document.addEventListener('DOMContentLoaded', () => {
+            notesApp = new NotesApp();
+            
+            // Add some sample notes if none exist
+            if (notesApp.notes.length === 0) {
+                const sampleNotes = [
+                    {
+                        id: '1',
+                        title: 'Welcome to Simple Notes App',
+                        content: 'This is a sample note. You can edit or delete it. Create new notes by clicking the "New Note" button. Your notes are automatically saved locally in your browser.',
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    },
+                    {
+                        id: '2',
+                        title: 'Shopping List',
+                        content: '1. Milk\n2. Eggs\n3. Bread\n4. Coffee\n5. Fruits\n6. Vegetables',
+                        createdAt: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
+                        updatedAt: new Date(Date.now() - 86400000).toISOString()
+                    },
+                    {
+                        id: '3',
+                        title: 'Project Ideas',
+                        content: '1. Personal finance tracker\n2. Recipe organizer\n3. Fitness progress journal\n4. Book reading list\n5. Travel planning app',
+                        createdAt: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+                        updatedAt: new Date(Date.now() - 172800000).toISOString()
+                    }
+                ];
+                
+                notesApp.notes = sampleNotes.map(note => new Note(
+                    note.id,
+                    note.title,
+                    note.content,
+                    note.createdAt,
+                    note.updatedAt
+                ));
+                
+                notesApp.saveNotes();
+                notesApp.renderNotesList();
+                notesApp.updateStats();
+            }
+        });
+
+        // Make app available globally for onclick handlers
+        window.notesApp = notesApp;
+    </script>
+</body>
+</html>
